@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taha's Marketing Galaxy | بورتفوليو المجرة التسويقية</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #000011;
+            color: white;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        /* الشاشة الرئيسية */
+        #mainScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1000;
+            background: radial-gradient(circle at center, #001122 0%, #000000 70%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 2s ease;
+        }
+
+        #spaceCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* الـ AI Navigator */
+        .ai-navigator {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 200px;
+            height: 200px;
+            z-index: 1000;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 1s ease;
+        }
+
+        .ai-navigator.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .ai-orb {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #00ffff 0%, #0066ff 50%, #000033 100%);
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+            animation: aiPulse 3s infinite;
+            cursor: pointer;
+            box-shadow: 0 0 50px #00ffff, inset 0 0 30px #0066ff;
+        }
+
+        @keyframes aiPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 50px #00ffff; }
+            50% { transform: scale(1.1); box-shadow: 0 0 80px #00ffff, 0 0 100px #0066ff; }
+        }
+
+        .ai-text {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid #00ffff;
+            border-radius: 20px;
+            padding: 15px 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .ai-navigator:hover .ai-text {
+            opacity: 1;
+            top: -80px;
+        }
+
+        /* العنوان الرئيسي */
+        .main-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(3rem, 8vw, 8rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00, #00ff00);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: galaxyGradient 4s ease-in-out infinite;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 50px rgba(0, 255, 255, 0.5);
+        }
+
+        @keyframes galaxyGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            text-align: center;
+            opacity: 0.8;
+            margin-bottom: 50px;
+            animation: fadeInUp 2s ease 1s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 0.8; transform: translateY(0); }
+        }
+
+        /* زر البداية */
+        .start-btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+            animation: floatButton 3s ease-in-out infinite;
+        }
+
+        @keyframes floatButton {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .start-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 50px rgba(255, 107, 107, 0.5);
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .start-btn:hover::before {
+            animation: shine 0.8s ease;
+        }
+
+        @keyframes shine {
+            0% { left: -50%; opacity: 0; }
+            50% { left: 50%; opacity: 1; }
+            100% { left: 150%; opacity: 0; }
+        }
+
+        /* الواجهة الرئيسية للفضاء */
+        .space-interface {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 1s ease;
+        }
+
+        .space-interface.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* HUD العلوي */
+        .space-hud {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            right: 30px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 200;
+        }
+
+        .hud-panel {
+            background: rgba(0, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 15px 25px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .coordinates {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* منطقة الكواكب */
+        .planets-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            height: 80vh;
+            z-index: 50;
+        }
+
+        .planet {
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            animation: orbitFloat 20s linear infinite;
+        }
+
+        .planet:hover {
+            transform: scale(1.2);
+            filter: brightness(1.5);
+        }
+
+        .planet-orb {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 30px currentColor;
+            animation: planetRotate 10s linear infinite;
+        }
+
+        @keyframes planetRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes orbitFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-15px) rotate(90deg); }
+            50% { transform: translateY(0px) rotate(180deg); }
+            75% { transform: translateY(15px) rotate(270deg); }
+        }
+
+        .planet-label {
+            position: absolute;
+            top: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            border: 1px solid currentColor;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .planet:hover .planet-label {
+            opacity: 1;
+            top: 130px;
+        }
+
+        /* كواكب مختلفة */
+        .social-planet {
+            top: 20%;
+            left: 15%;
+            color: #ff6b6b;
+            animation-delay: 0s;
+        }
+
+        .social-planet .planet-orb {
+            background: radial-gradient(circle at 30% 30%, #ff9999, #ff6b6b, #cc0000);
+        }
+
+        .google-planet {
+            top: 15%;
+            right: 20%;
+            color: #4285f4;
+            animation-delay: -5s;
+        }
+
+        .google-planet .planet-orb {
+            background: radial-gradient(circle at 30% 30%, #66a3ff, #4285f4, #1a73e8);
+        }
+
+        .results-planet {
+            bottom: 25%;
+            left: 25%;
+            color: #ffd700;
+            animation-delay: -10s;
+        }
+
+        .results-planet .planet-orb {
+            background: radial-gradient(circle at 30% 30%, #ffeb99, #ffd700, #b8860b);
+        }
+
+        .testimonials-planet {
+            bottom: 20%;
+            right: 15%;
+            color: #00ff88;
+            animation-delay: -15s;
+        }
+
+        .testimonials-planet .planet-orb {
+            background: radial-gradient(circle at 30% 30%, #66ffaa, #00ff88, #00cc44);
+        }
+
+        .blackhole-planet {
+            top: 50%;
+            left: 50%;
+            color: #8b00ff;
+            animation-delay: -7s;
+            transform: translate(-50%, -50%);
+        }
+
+        .blackhole-planet .planet-orb {
+            background: radial-gradient(circle at 30% 30%, #aa66ff, #8b00ff, #4b0082);
+            box-shadow: 0 0 50px #8b00ff, inset 0 0 30px #000;
+        }
+
+        /* الكيرسور المخصص */
+        .custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #00ffff, transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: all 0.1s ease;
+            box-shadow: 0 0 20px #00ffff;
+        }
+
+        .cursor-trail {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: #00ffff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.6;
+        }
+
+        /* صفحة المشروع */
+        .project-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s ease;
+        }
+
+        .project-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .project-content {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 255, 0.1));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+
+        .project-modal.active .project-content {
+            transform: scale(1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #ff6b6b;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+            color: #ff0000;
+        }
+
+        /* تأثيرات الجسيمات */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* استجابة للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 3rem;
+            }
+            
+            .planet-orb {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .planet-label {
+                font-size: 0.8rem;
+            }
+            
+            .space-hud {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        /* تأثير التحميل */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #001122 0%, #000000 100%);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 1s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .rocket {
+            width: 100px;
+            height: 100px;
+            font-size: 5rem;
+            animation: rocketLaunch 2s ease-in-out infinite;
+        }
+
+        @keyframes rocketLaunch {
+            0%, 100% { transform: translateY(0px) rotate(-45deg); }
+            50% { transform: translateY(-30px) rotate(-45deg); }
+        }
+
+        .loading-text {
+            margin-top: 30px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            animation: loadingDots 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadingDots {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="rocket">🚀</div>
+        <div class="loading-text">جاري تحضير المجرة...</div>
+    </div>
+
+    <!-- الشاشة الرئيسية -->
+    <div id="mainScreen">
+        <h1 class="main-title">TAHA'S GALAXY</h1>
+        <p class="subtitle">رحلة عبر المجرة التسويقية | Media Buyer Portfolio</p>
+        <button class="start-btn" onclick="startJourney()">🚀 ابدأ الرحلة الفضائية</button>
+    </div>
+
+    <!-- Canvas للفضاء ثلاثي الأبعاد -->
+    <canvas id="spaceCanvas"></canvas>
+
+    <!-- واجهة الفضاء -->
+    <div class="space-interface" id="spaceInterface">
+        <!-- HUD العلوي -->
+        <div class="space-hud">
+            <div class="hud-panel">
+                <div class="logo">TAHA'S UNIVERSE</div>
+                <div class="coordinates">مستكشف المجرة التسويقية</div>
+            </div>
+            <div class="hud-panel">
+                <div>المهمة: استكشاف الكواكب</div>
+                <div class="coordinates" id="coords">إحداثيات: X: 0, Y: 0</div>
+            </div>
+        </div>
+
+        <!-- الكواكب -->
+        <div class="planets-container">
+            <div class="planet social-planet" onclick="openProject('social')">
+                <div class="planet-orb"></div>
+                <div class="planet-label">🌍 كوكب السوشيال ميديا</div>
+            </div>
+            
+            <div class="planet google-planet" onclick="openProject('google')">
+                <div class="planet-orb"></div>
+                <div class="planet-label">🔵 كوكب جوجل إعلانات</div>
+            </div>
+            
+            <div class="planet results-planet" onclick="openProject('results')">
+                <div class="planet-orb"></div>
+                <div class="planet-label">⭐ كوكب النتائج الذهبية</div>
+            </div>
+            
+            <div class="planet testimonials-planet" onclick="openProject('testimonials')">
+                <div class="planet-orb"></div>
+                <div class="planet-label">👽 كوكب شهادات العملاء</div>
+            </div>
+            
+            <div class="planet blackhole-planet" onclick="openProject('blackhole')">
+                <div class="planet-orb"></div>
+                <div class="planet-label">🕳️ الثقب الأسود السري</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الـ AI Navigator -->
+    <div class="ai-navigator" id="aiNavigator">
+        <div class="ai-text" id="aiText">مرحباً! أنا JARVIS مساعدك الفضائي</div>
+        <div class="ai-orb" onclick="speakAI()"></div>
+    </div>
+
+    <!-- نافذة المشروع -->
+    <div class="project-modal" id="projectModal">
+        <div class="project-content" id="projectContent">
+            <button class="close-btn" onclick="closeProject()">&times;</button>
+            <div id="projectData"></div>
+        </div>
+    </div>
+
+    <!-- الجسيمات -->
+    <div class="particles" id="particles"></div>
+
+    <!-- الكيرسور المخصص -->
+    <div class="custom-cursor" id="cursor"></div>
+
+    <script>
+        // متغيرات عامة
+        let scene, camera, renderer, stars = [];
+        let aiMessages = [
+            "مرحباً بك في المجرة التسويقية لـ طه! 🚀",
+            "جاهز لاستكشاف عوالم الإعلانات؟ 🌟",
+            "كل كوكب يحمل قصة نجاح مختلفة! ✨",
+            "انقر على أي كوكب لتبدأ المغامرة! 🎯",
+            "لا تنس زيارة الثقب الأسود... فيه مفاجآت! 🕳️"
+        ];
+        let currentAIMessage = 0;
+
+        // إنشاء الجسيمات
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 100; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 3 + 's';
+                particle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // إنشاء الفضاء ثلاثي الأبعاد
+        function initSpace() {
+            const canvas = document.getElementById('spaceCanvas');
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // إنشاء النجوم
+            const starGeometry = new THREE.BufferGeometry();
+            const starCount = 2000;
+            const positions = new Float32Array(starCount * 3);
+
+            for (let i = 0; i < starCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 2000;
+            }
+
+            starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const starMaterial = new THREE.PointsMaterial({ 
+                color: 0xffffff, 
+                size: 2,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const starField = new THREE.Points(starGeometry, starMaterial);
+            scene.add(starField);
+            stars.push(starField);
+
+            camera.position.z = 5;
+            
+            animateSpace();
+        }
+
+        // تحريك الفضاء
+        function animateSpace() {
+            requestAnimationFrame(animateSpace);
+            
+            stars.forEach(star => {
+                star.rotation.x += 0.0005;
+                star.rotation.y += 0.0005;
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        // بدء الرحلة الفضائية
+        function startJourney() {
+            const mainScreen = document.getElementById('mainScreen');
+            const spaceInterface = document.getElementById('spaceInterface');
+            const aiNavigator = document.getElementById('aiNavigator');
+
+            mainScreen.style.opacity = '0';
+            setTimeout(() => {
+                mainScreen.style.display = 'none';
+                spaceInterface.classList.add('active');
+                aiNavigator.classList.add('active');
+                speakAI();
+            }, 1000);
+        }
+
+        // تحديث الإحداثيات
+        document.addEventListener('mousemove', (e) => {
+            const coords = document.getElementById('coords');
+            if (coords) {
+                coords.textContent = `إحداثيات: X: ${Math.round(e.clientX)}, Y: ${Math.round(e.clientY)}`;
+            }
+            
+            // تحريك الكيرسور المخصص
+            const cursor = document.getElementById('cursor');
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+        });
+
+        // الـ AI Navigator
+        function speakAI() {
+            const aiText = document.getElementById('aiText');
+            aiText.textContent = aiMessages[currentAIMessage];
+            currentAIMessage = (currentAIMessage + 1) % aiMessages.length;
+            
+            // تأثير صوتي بصري
+            const orb = document.querySelector('.ai-orb');
+            orb.style.transform = 'scale(1.3)';
+            setTimeout(() => {
+                orb.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // فتح مشروع
+        function openProject(projectType) {
+            const modal = document.getElementById('projectModal');
+            const content = document.getElementById('projectData');
+            
+            const projects = {
+                social: {
+                    title: '🌍 مشاريع السوشيال ميديا',
+                    content: `
+                        <h2 style="color: #ff6b6b; margin-bottom: 30px;">كوكب السوشيال ميديا</h2>
+                        <div style="display: grid; gap: 20px;">
+                            <div style="background: rgba(255,107,107,0.1); padding: 20px; border-radius: 15px; border: 1px solid #ff6b6b;">
+                                <h3>📱 حملة متجر الأزياء</h3>
+                                <p><strong>المنصة:</strong> Facebook & Instagram</p>
+                                <p><strong>النتائج:</strong> ROAS 4.2x | CTR 3.8%</p>
+                                <p><strong>الميزانية:</strong> $5,000 شهرياً</p>
+                                <p>نجحت في زيادة المبيعات بنسبة 340% خلال 3 أشهر</p>
+                            </div>
+                            <div style="background: rgba(255,107,107,0.1); padding: 20px; border-radius: 15px; border: 1px solid #ff6b6b;">
+                                <h3>🍕 مطعم البيتزا الإيطالي</h3>
+                                <p><strong>المنصة:</strong> Instagram & TikTok</p>
+                                <p><strong>النتائج:</strong> +2.5M مشاهدة | +15K متابع</p>
+                                <p><strong>CPA:</strong> $2.50 للطلب</p>
+                                <p>استراتيجية محتوى viral أدت لزيادة الطلبات 250%</p>
+                            </div>
+                        </div>
+                    `
+                },
+                google: {
+                    title: '🔵 مشاريع جوجل إعلانات',
+                    content: `
+                        <h2 style="color: #4285f4; margin-bottom: 30px;">كوكب جوجل إعلانات</h2>
+                        <div style="display: grid; gap: 20px;">
+                            <div style="background: rgba(66,133,244,0.1); padding: 20px; border-radius: 15px; border: 1px solid #4285f4;">
+                                <h3>🏠 شركة العقارات الفاخرة</h3>
+                                <p><strong>نوع الحملة:</strong> Search + Display</p>
+                                <p><strong>النتائج:</strong> CPC $0.85 | CVR 12%</p>
+                                <p><strong>الليدز:</strong> +450 ليد مؤهل شهرياً</p>
+                                <p>تحسين Quality Score إلى 9/10 وتقليل CPA بنسبة 60%</p>
+                            </div>
+                            <div style="background: rgba(66,133,244,0.1); padding: 20px; border-radius: 15px; border: 1px solid #4285f4;">
+                                <h3>💼 شركة الخدمات المالية</h3>
+                                <p><strong>نوع الحملة:</strong> YouTube + Search</p>
+                                <p><strong>النتائج:</strong> ROAS 5.8x | Impression Share 78%</p>
+                                <p><strong>التكلفة:</strong> $12,000 شهرياً</p>
+                                <p>حملة متكاملة حققت نمو 400% في الاستفسارات</p>
+                            </div>
+                        </div>
+                    `
+                },
+                results: {
+                    title: '⭐ النتائج الذهبية',
+                    content: `
+                        <h2 style="color: #ffd700; margin-bottom: 30px;">كوكب النتائج الذهبية</h2>
+                        <div style="display: grid; gap: 20px;">
+                            <div style="background: rgba(255,215,0,0.1); padding: 20px; border-radius: 15px; border: 1px solid #ffd700;">
+                                <h3>📊 إحصائيات إجمالية</h3>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                                    <div style="text-align: center; padding: 15px; background: rgba(255,215,0,0.05); border-radius: 10px;">
+                                        <div style="font-size: 2rem; font-weight: bold; color: #ffd700;">+2.5M$</div>
+                                        <div>إجمالي المبيعات المحققة</div>
+                                    </div>
+                                    <div style="text-align: center; padding: 15px; background: rgba(255,215,0,0.05); border-radius: 10px;">
+                                        <div style="font-size: 2rem; font-weight: bold; color: #ffd700;">4.8x</div>
+                                        <div>متوسط ROAS</div>
+                                    </div>
+                                    <div style="text-align: center; padding: 15px; background: rgba(255,215,0,0.05); border-radius: 10px;">
+                                        <div style="font-size: 2rem; font-weight: bold; color: #ffd700;">98%</div>
+                                        <div>معدل رضا العملاء</div>
+                                    </div>
+                                    <div style="text-align: center; padding: 15px; background: rgba(255,215,0,0.05); border-radius: 10px;">
+                                        <div style="font-size: 2rem; font-weight: bold; color: #ffd700;">25+</div>
+                                        <div>عدد العملاء الناجحين</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="background: rgba(255,215,0,0.1); padding: 20px; border-radius: 15px; border: 1px solid #ffd700;">
+                                <h3>🏆 أعظم الإنجازات</h3>
+                                <ul style="list-style: none; padding: 0;">
+                                    <li style="margin: 10px 0; padding: 10px; background: rgba(255,215,0,0.05); border-radius: 8px;">
+                                        🥇 حملة حققت أعلى ROAS في تاريخ الشركة: 12.5x
+                                    </li>
+                                    <li style="margin: 10px 0; padding: 10px; background: rgba(255,215,0,0.05); border-radius: 8px;">
+                                        🎯 تقليل CPA بنسبة 75% لعميل التجارة الإلكترونية
+                                    </li>
+                                    <li style="margin: 10px 0; padding: 10px; background: rgba(255,215,0,0.05); border-radius: 8px;">
+                                        📈 زيادة المبيعات 500% لمتجر الأزياء في 90 يوم
+                                    </li>
+                                    <li style="margin: 10px 0; padding: 10px; background: rgba(255,215,0,0.05); border-radius: 8px;">
+                                        🌟 بناء إستراتيجية تسويقية كاملة من الصفر لـ 3 شركات ناشئة
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    `
+                },
+                testimonials: {
+                    title: '👽 شهادات العملاء الفضائيين',
+                    content: `
+                        <h2 style="color: #00ff88; margin-bottom: 30px;">كوكب شهادات العملاء</h2>
+                        <div style="display: grid; gap: 20px;">
+                            <div style="background: rgba(0,255,136,0.1); padding: 25px; border-radius: 15px; border: 1px solid #00ff88; position: relative;">
+                                <div style="font-size: 3rem; position: absolute; top: -10px; left: 20px; color: #00ff88;">👽</div>
+                                <div style="margin-left: 60px;">
+                                    <h3 style="color: #00ff88;">أحمد محمد - مدير التسويق</h3>
+                                    <p style="font-style: italic; margin: 15px 0;">"طه مش مجرد ميديا باير، ده ساحر حقيقي! حول حملاتنا من خسارة إلى ربح خيالي في شهر واحد. الـ ROAS وصل 8x والعملاء بيتصلوا يشكرونا!"</p>
+                                    <div style="color: #ffd700;">⭐⭐⭐⭐⭐</div>
+                                </div>
+                            </div>
+                            <div style="background: rgba(0,255,136,0.1); padding: 25px; border-radius: 15px; border: 1px solid #00ff88; position: relative;">
+                                <div style="font-size: 3rem; position: absolute; top: -10px; left: 20px; color: #00ff88;">👽</div>
+                                <div style="margin-left: 60px;">
+                                    <h3 style="color: #00ff88;">سارة عبدالله - صاحبة متجر إلكتروني</h3>
+                                    <p style="font-style: italic; margin: 15px 0;">"كان متجري على وشك الإغلاق، طه جاء وغير كل حاجة. دلوقتي بحقق أرباح ما كنتش أحلم بيها. شكراً لك يا أسطورة التسويق!"</p>
+                                    <div style="color: #ffd700;">⭐⭐⭐⭐⭐</div>
+                                </div>
+                            </div>
+                            <div style="background: rgba(0,255,136,0.1); padding: 25px; border-radius: 15px; border: 1px solid #00ff88; position: relative;">
+                                <div style="font-size: 3rem; position: absolute; top: -10px; left: 20px; color: #00ff88;">👽</div>
+                                <div style="margin-left: 60px;">
+                                    <h3 style="color: #00ff88;">محمد صالح - CEO شركة ناشئة</h3>
+                                    <p style="font-style: italic; margin: 15px 0;">"طه مش بس عمل حملات، ده علمني إزاي أفكر في التسويق بطريقة مختلفة. شراكتنا كانت نقطة تحول حقيقية للشركة."</p>
+                                    <div style="color: #ffd700;">⭐⭐⭐⭐⭐</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+                blackhole: {
+                    title: '🕳️ الثقب الأسود السري',
+                    content: `
+                        <h2 style="color: #8b00ff; margin-bottom: 30px;">الثقب الأسود - دروس من الفشل</h2>
+                        <div style="display: grid; gap: 20px;">
+                            <div style="background: rgba(139,0,255,0.1); padding: 20px; border-radius: 15px; border: 1px solid #8b00ff;">
+                                <h3>🔥 الفشل الذي علمني الأكثر</h3>
+                                <p><strong>المشروع:</strong> حملة لشركة تقنية كبيرة</p>
+                                <p><strong>ما حدث:</strong> خسرت $15,000 في أسبوع واحد</p>
+                                <p><strong>السبب:</strong> لم أدرس الجمهور المستهدف بشكل كافي</p>
+                                <p><strong>الدرس:</strong> البحث والتحليل أهم من كل شيء آخر</p>
+                                <div style="background: rgba(139,0,255,0.05); padding: 15px; border-radius: 10px; margin-top: 15px;">
+                                    <strong>النتيجة:</strong> هذا الفشل خلاني أطور نظام research متقدم، ومن وقتها ما حصلش فشل زي ده تاني!
+                                </div>
+                            </div>
+                            <div style="background: rgba(139,0,255,0.1); padding: 20px; border-radius: 15px; border: 1px solid #8b00ff;">
+                                <h3>💡 التجارب المجنونة</h3>
+                                <ul style="list-style: none; padding: 0;">
+                                    <li style="margin: 10px 0; padding: 10px; background: rgba(139,0,255,0.05); border-radius: 8px;">
+                                        🧪 جربت إعلانات بالذكاء الاصطناعي قبل ما يبقى mainstream
+                                    </li>
+                                    <li style="margin: 10px 0; padding: 10px; background: rgba(139,0,255,0.05); border-radius: 8px;">
+                                        🎭 عملت حملة بشخصيات كرتونية للبالغين (فشلت بس كانت creative!)
+                                    </li>
+                                    <li style="margin: 10px 0; padding: 10px; background: rgba(139,0,255,0.05); border-radius: 8px;">
+                                        🌙 حملة تشتغل فقط من منتصف الليل لـ 3 ص (نجحت بشكل غريب!)
+                                    </li>
+                                </ul>
+                            </div>
+                            <div style="background: rgba(139,0,255,0.1); padding: 20px; border-radius: 15px; border: 1px solid #8b00ff;">
+                                <h3>🎯 الفلسفة الحقيقية</h3>
+                                <p style="font-size: 1.1rem; line-height: 1.6;">
+                                    "الفشل مش عيب، العيب في إنك ما تتعلمش منه. كل غلطة هي خطوة للأمام، وكل تجربة فاشلة هي استثمار في المستقبل. 
+                                    أنا مش بخاف من المخاطرة لأن أعرف إن وراء كل مخاطرة فرصة ذهبية."
+                                </p>
+                            </div>
+                        </div>
+                    `
+                }
+            };
+
+            content.innerHTML = projects[projectType].content;
+            modal.classList.add('active');
+        }
+
+        // إغلاق المشروع
+        function closeProject() {
+            const modal = document.getElementById('projectModal');
+            modal.classList.remove('active');
+        }
+
+        // تأثيرات التفاعل مع الكواكب
+        document.querySelectorAll('.planet').forEach(planet => {
+            planet.addEventListener('mouseenter', () => {
+                planet.style.filter = 'brightness(1.5) drop-shadow(0 0 30px currentColor)';
+                speakAI();
+            });
+            
+            planet.addEventListener('mouseleave', () => {
+                planet.style.filter = 'brightness(1)';
+            });
+        });
+
+        // إضافة تأثير الكيرسور المتابع
+        let trails = [];
+        document.addEventListener('mousemove', (e) => {
+            // إنشاء أثر الكيرسور
+            if (trails.length > 10) {
+                const oldTrail = trails.shift();
+                document.body.removeChild(oldTrail);
+            }
+            
+            const trail = document.createElement('div');
+            trail.className = 'cursor-trail';
+            trail.style.left = e.clientX - 2 + 'px';
+            trail.style.top = e.clientY - 2 + 'px';
+            document.body.appendChild(trail);
+            trails.push(trail);
+            
+            setTimeout(() => {
+                if (trail.parentNode) {
+                    trail.style.opacity = '0';
+                    setTimeout(() => {
+                        if (trail.parentNode) {
+                            document.body.removeChild(trail);
+                        }
+                    }, 300);
+                }
+            }, 200);
+        });
+
+        // تحسين الاستجابة للشاشات المختلفة
+        function handleResize() {
+            if (renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+
+        // Konami Code للكوكب السري
+        let konamiCode = [];
+        const konami = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65]; // ↑↑↓↓←→←→BA
+
+        document.addEventListener('keydown', (e) => {
+            konamiCode.push(e.keyCode);
+            if (konamiCode.length > 10) konamiCode.shift();
+            
+            if (konamiCode.join(',') === konami.join(',')) {
+                // إظهار مفاجأة سرية
+                alert('🎉 تم اكتشاف الكود السري! مبروك، أنت مستكشف حقيقي!');
+                document.body.style.animation = 'galaxyGradient 2s ease-in-out';
+                konamiCode = [];
+            }
+        });
+
+        // التأثيرات الصوتية البصرية
+        function addSoundEffect(type) {
+            // محاكاة التأثيرات الصوتية بالتأثيرات البصرية
+            const effect = document.createElement('div');
+            effect.style.position = 'fixed';
+            effect.style.top = '50%';
+            effect.style.left = '50%';
+            effect.style.transform = 'translate(-50%, -50%)';
+            effect.style.width = '100px';
+            effect.style.height = '100px';
+            effect.style.borderRadius = '50%';
+            effect.style.border = '2px solid #00ffff';
+            effect.style.animation = 'soundWave 1s ease-out';
+            effect.style.pointerEvents = 'none';
+            effect.style.zIndex = '9999';
+            
+            document.body.appendChild(effect);
+            
+            setTimeout(() => {
+                document.body.removeChild(effect);
+            }, 1000);
+        }
+
+        // تأثير موجة الصوت
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes soundWave {
+                0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+                100% { transform: translate(-50%, -50%) scale(5); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // تشغيل كل شيء عند تحميل الصفحة
+        window.addEventListener('load', () => {
+            // إخفاء شاشة التحميل
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 2000);
+            
+            // تشغيل الرسوم المتحركة
+            createParticles();
+            initSpace();
+            
+            // تشغيل الـ AI Navigator تلقائياً
+            setTimeout(() => {
+                const ai = document.getElementById('aiNavigator');
+                if (!ai.classList.contains('active')) {
+                    ai.classList.add('active');
+                    setTimeout(speakAI, 1000);
+                }
+            }, 5000);
+        });
+
+        // إضافة تأثيرات إضافية للتفاعل
+        document.addEventListener('click', (e) => {
+            // تأثير النقر
+            const ripple = document.createElement('div');
+            ripple.style.position = 'fixed';
+            ripple.style.left = e.clientX - 25 + 'px';
+            ripple.style.top = e.clientY - 25 + 'px';
+            ripple.style.width = '50px';
+            ripple.style.height = '50px';
+            ripple.style.borderRadius = '50%';
+            ripple.style.background = 'radial-gradient(circle, rgba(0,255,255,0.6), transparent)';
+            ripple.style.animation = 'rippleEffect 0.6s ease-out';
+            ripple.style.pointerEvents = 'none';
+            ripple.style.zIndex = '9998';
+            
+            document.body.appendChild(ripple);
+            
+            setTimeout(() => {
+                document.body.removeChild(ripple);
+            }, 600);
+        });
+
+        // تأثير الموجة عند النقر
+        const rippleStyle = document.createElement('style');
+        rippleStyle.textContent = `
+            @keyframes rippleEffect {
+                0% { transform: scale(0); opacity: 1; }
+                100% { transform: scale(4); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(rippleStyle);
+
+        // تحديث رسالة الـ AI Navigator بناءً على الموقع
+        document.addEventListener('mousemove', (e) => {
+            const planets = document.querySelectorAll('.planet');
+            let nearPlanet = null;
+            
+            planets.forEach(planet => {
+                const rect = planet.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const distance = Math.sqrt(
+                    Math.pow(e.clientX - centerX, 2) + Math.pow(e.clientY - centerY, 2)
+                );
+                
+                if (distance < 100) {
+                    nearPlanet = planet;
+                }
+            });
+            
+            const aiText = document.getElementById('aiText');
+            if (nearPlanet && aiText) {
+                const planetClass = nearPlanet.className;
+                if (planetClass.includes('social-planet')) {
+                    aiText.textContent = 'كوكب السوشيال ميديا يحتوي على أقوى الحملات! 📱';
+                } else if (planetClass.includes('google-planet')) {
+                    aiText.textContent = 'كوكب جوجل مليء بالليدز الذهبية! 🔍';
+                } else if (planetClass.includes('results-planet')) {
+                    aiText.textContent = 'هنا تكمن كنوز النتائج المذهلة! ⭐';
+                } else if (planetClass.includes('testimonials-planet')) {
+                    aiText.textContent = 'اسمع قصص العملاء السعداء! 👽';
+                } else if (planetClass.includes('blackhole-planet')) {
+                    aiText.textContent = 'الثقب الأسود... تجرؤ على الدخول؟ 🕳️';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
